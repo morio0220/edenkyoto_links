@@ -127,7 +127,6 @@ footer{margin-top:64px;border-top:1px solid var(--line);padding:28px 0 40px;colo
 
 <main class="wrap" id="top">
   <div class="hero">
-    <p class="eyebrow">KYOTO · GION</p>
     <div class="hero-links">
       <a href="https://x.com/EBE_Kyoto" target="_blank" rel="noopener">X</a>
       <a href="https://www.instagram.com/edenkyoto" target="_blank" rel="noopener">Instagram</a>
@@ -135,7 +134,6 @@ footer{margin-top:64px;border-top:1px solid var(--line);padding:28px 0 40px;colo
       <a href="https://calendar.google.com/calendar/embed?src=749335330c9086df78a7b71da0baa4ae4dd4e7968ee0b6b307e91743946be5d1%40group.calendar.google.com&ctz=Asia%2FTokyo" target="_blank" rel="noopener">Googleカレンダー</a>
     </div>
     <h1>イベントバーエデン京都</h1>
-    <p class="lead">京都・祇園で、毎日日替わりの一日店長がイベントを開催するバーです。</p>
     <div class="hero-cta">
       <a class="btn" href="#schedule">スケジュールを見る</a>
       <a class="btn ghost" href="#recruit">一日店長をやってみたい</a>
@@ -329,12 +327,16 @@ async function loadCSV(url, fallback){
 }
 function snsEmbed(url){
   if(!url) return "";
-  const u = esc(url.trim());
-  if(/x\.com|twitter\.com/.test(url))
-    return `<div class="sns-embed"><blockquote class="twitter-tweet"><a href="${u}"></a></blockquote></div>`;
-  if(/instagram\.com/.test(url))
-    return `<div class="sns-embed"><blockquote class="instagram-media" data-instgrm-permalink="${u}" data-instgrm-version="14"></blockquote></div>`;
-  return `<p><a href="${u}" target="_blank" rel="noopener">関連投稿を見る</a></p>`;
+  /* セル内に複数のURLがあってもよい（改行・スペース・カンマ区切り） */
+  const urls = String(url).match(/https?:\/\/[^\s,]+/g) || [String(url).trim()];
+  return urls.map(raw => {
+    const u = esc(raw);
+    if(/x\.com|twitter\.com/.test(raw))
+      return `<div class="sns-embed"><blockquote class="twitter-tweet"><a href="${u}"></a></blockquote></div>`;
+    if(/instagram\.com/.test(raw))
+      return `<div class="sns-embed"><blockquote class="instagram-media" data-instgrm-permalink="${u}" data-instgrm-version="14"></blockquote></div>`;
+    return `<p><a href="${u}" target="_blank" rel="noopener">関連投稿を見る</a></p>`;
+  }).join("");
 }
 let snsLoaded = false;
 function loadSnsScripts(){
