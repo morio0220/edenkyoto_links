@@ -28,8 +28,13 @@ nav a{color:var(--ink);text-decoration:none;font-size:14px;padding:6px 10px;bord
 nav a:hover{background:var(--accent-soft)}
 .hero{padding:56px 0 8px;text-align:center}
 .hero .eyebrow{font-size:12px;letter-spacing:.3em;color:var(--accent);margin:0 0 10px}
-.hero h1{margin:0;font-size:clamp(30px,6vw,46px);letter-spacing:.06em;line-height:1.35}
+.hero h1{margin:0;font-size:clamp(25px,6.2vw,44px);letter-spacing:.02em;line-height:1.3;white-space:nowrap}
 .hero p.lead{color:var(--muted);margin:14px auto 0;max-width:560px}
+.hero-links{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 22px}
+.hero-links a{display:inline-block;text-decoration:none;font-size:13px;font-weight:600;
+  color:var(--accent);background:var(--surface);border:1px solid var(--line);
+  padding:6px 14px;border-radius:999px}
+.hero-links a:hover{background:var(--accent-soft)}
 .hero-cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px}
 .btn{display:inline-block;text-decoration:none;font-weight:600;font-size:15px;
   padding:11px 22px;border-radius:999px;border:1px solid var(--accent);
@@ -123,7 +128,13 @@ footer{margin-top:64px;border-top:1px solid var(--line);padding:28px 0 40px;colo
 <main class="wrap" id="top">
   <div class="hero">
     <p class="eyebrow">KYOTO · GION</p>
-    <h1>イベントバー<br>エデン京都</h1>
+    <div class="hero-links">
+      <a href="https://x.com/EBE_Kyoto" target="_blank" rel="noopener">X</a>
+      <a href="https://www.instagram.com/edenkyoto" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://maps.app.goo.gl/qz3cpQRcjaTsH42e8?g_st=ac" target="_blank" rel="noopener">Googleマップ</a>
+      <a href="https://calendar.google.com/calendar/embed?src=749335330c9086df78a7b71da0baa4ae4dd4e7968ee0b6b307e91743946be5d1%40group.calendar.google.com&ctz=Asia%2FTokyo" target="_blank" rel="noopener">Googleカレンダー</a>
+    </div>
+    <h1>イベントバーエデン京都</h1>
     <p class="lead">京都・祇園で、毎日日替わりの一日店長がイベントを開催するバーです。</p>
     <div class="hero-cta">
       <a class="btn" href="#schedule">スケジュールを見る</a>
