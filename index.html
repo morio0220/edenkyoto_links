@@ -1,50 +1,461 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>イベントバーエデン京都 リンク集</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@500;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>イベントバーエデン京都 | 京都・祇園</title>
+<meta name="description" content="京都・祇園のイベントバーエデン京都。直近のイベントスケジュールと一日店長の空き日程はこちら。">
 <style>
 :root{
-  box-sizing:border-box;
-  padding-top:env(safe-area-inset-top,0px);
-  padding-bottom:env(safe-area-inset-bottom,0px);
-  --bg:#E8EBF0; --ink:#14202E; --sub:#4A5666; --line:#B9C0CB; --accent:#7A5C12;
-  --serif:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --bg:#fbfbf8; --surface:#ffffff; --ink:#1d2420; --muted:#66706a;
+  --line:#e3e7e1; --accent:#1f5c45; --accent-soft:#e8f2ec;
+  --amber:#b97a1e; --amber-soft:#fdf3e0; --radius:16px;
 }
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){--bg:#111B28;--ink:#EDE8DC;--sub:#9AA5B5;--line:#2C3A4D;--accent:#D2AE5E}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+  line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:20;background:rgba(251,251,248,.92);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.header-in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0}
+.logo{text-decoration:none;color:var(--ink);font-weight:700;letter-spacing:.04em;line-height:1.3}
+.logo small{display:block;font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.18em}
+nav{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+nav a{color:var(--ink);text-decoration:none;font-size:14px;padding:6px 10px;border-radius:999px}
+nav a:hover{background:var(--accent-soft)}
+.hero{padding:56px 0 8px;text-align:center}
+.hero .eyebrow{font-size:12px;letter-spacing:.3em;color:var(--accent);margin:0 0 10px}
+.hero h1{margin:0;font-size:clamp(30px,6vw,46px);letter-spacing:.06em;line-height:1.35}
+.hero p.lead{color:var(--muted);margin:14px auto 0;max-width:560px}
+.hero-cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+.btn{display:inline-block;text-decoration:none;font-weight:600;font-size:15px;
+  padding:11px 22px;border-radius:999px;border:1px solid var(--accent);
+  background:var(--accent);color:#fff}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.line{background:#06c755;border-color:#06c755;color:#fff}
+section{padding:44px 0 8px}
+h2{font-size:22px;margin:0 0 4px;letter-spacing:.04em}
+h2 .en{display:block;font-size:11px;letter-spacing:.28em;color:var(--accent);font-weight:600;margin-bottom:4px}
+.section-note{color:var(--muted);font-size:14px;margin:0 0 18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.event{display:flex;gap:18px;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);padding:18px;margin-bottom:12px}
+.datebox{flex:0 0 64px;text-align:center;background:var(--accent-soft);border-radius:12px;
+  padding:10px 0;height:fit-content}
+.datebox .md{font-size:20px;font-weight:700;line-height:1.2}
+.datebox .dow{font-size:12px;color:var(--muted)}
+.datebox.sat .dow{color:#2563eb}.datebox.sun .dow{color:#c0392b}
+.event-main{flex:1;min-width:0}
+.event-title{font-size:18px;font-weight:700;margin:0;line-height:1.45}
+.event-meta{color:var(--muted);font-size:14px;margin-top:4px}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.badge{font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;
+  background:var(--accent-soft);color:var(--accent)}
+.badge.warn{background:var(--amber-soft);color:var(--amber)}
+.badge.gray{background:#eef0ee;color:var(--muted)}
+.event-detail{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px;display:none}
+.event.open .event-detail{display:block}
+.event-detail img.flyer{max-width:100%;border-radius:12px;margin-bottom:12px}
+.toggle{margin-top:10px;background:none;border:none;color:var(--accent);
+  font-size:14px;font-weight:600;cursor:pointer;padding:0}
+.sns-embed{margin-top:12px;max-width:550px}
+.vacancy-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.vacancy{background:var(--amber-soft);border:1px solid #f0dcb4;border-radius:12px;
+  padding:14px;text-align:center;text-decoration:none;color:var(--ink)}
+.vacancy .md{font-size:18px;font-weight:700}
+.vacancy .label{font-size:13px;color:var(--amber);font-weight:700}
+.empty{color:var(--muted);background:var(--surface);border:1px dashed var(--line);
+  border-radius:var(--radius);padding:22px;text-align:center}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tabs button{border:1px solid var(--line);background:var(--surface);border-radius:999px;
+  padding:7px 18px;font-size:14px;font-weight:600;cursor:pointer;color:var(--muted)}
+.tabs button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+table.info{width:100%;border-collapse:collapse;background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+table.info th,table.info td{padding:13px 18px;text-align:left;vertical-align:top;
+  border-bottom:1px solid var(--line);font-size:15px}
+table.info th{width:150px;color:var(--muted);font-weight:600;white-space:nowrap}
+table.info tr:last-child th,table.info tr:last-child td{border-bottom:none}
+details.qa{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:14px 18px;margin-bottom:8px}
+details.qa summary{cursor:pointer;font-weight:600}
+details.qa p{margin:8px 0 2px;color:#39423d}
+.staff-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.staff-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.staff-card img{width:88px;height:88px;border-radius:50%;object-fit:cover;background:var(--accent-soft)}
+.staff-card h3{margin:10px 0 0;font-size:18px}
+.staff-card .role{color:var(--accent);font-size:13px;font-weight:600}
+.staff-card p{color:#39423d;font-size:14px}
+.posts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;align-items:start}
+.link-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.link-list a{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:16px 18px;text-decoration:none;color:var(--ink);font-weight:600}
+.link-list a small{display:block;color:var(--muted);font-weight:400;font-size:13px}
+footer{margin-top:64px;border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:13px;text-align:center}
+.sample-note{font-size:12px;color:var(--amber);background:var(--amber-soft);
+  border-radius:8px;padding:6px 12px;display:inline-block;margin-bottom:14px}
+@media(max-width:640px){
+  nav{display:none}
+  .event{gap:12px;padding:14px}
+  .datebox{flex-basis:54px}
+  table.info th{width:104px}
 }
-:root[data-theme="dark"]{--bg:#111B28;--ink:#EDE8DC;--sub:#9AA5B5;--line:#2C3A4D;--accent:#D2AE5E}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*,*::before,*::after{box-sizing:inherit}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif);line-height:1.8}
-main{max-width:30rem;margin:0 auto;padding:4.5rem 1.5rem 4rem}
-h1{font-size:1.9rem;font-weight:700;letter-spacing:.12em;line-height:1.4;margin:0}
-.place{margin:.6rem 0 3rem;color:var(--sub);font-size:.95rem;letter-spacing:.1em}
-ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-li{border-bottom:1px solid var(--line)}
-a{display:block;padding:1.1rem .1rem;color:inherit;text-decoration:none}
-a .name{display:block;font-size:1.15rem;font-weight:500;letter-spacing:.06em}
-a .note{display:block;font-size:.85rem;color:var(--sub)}
-a:hover .name,a:focus-visible .name{color:var(--accent)}
-a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 </head>
 <body>
-<main>
-  <h1>イベントバー<br>エデン京都</h1>
-  <p class="place">京都・祇園</p>
-  <ul>
-    <li><a href="https://maps.app.goo.gl/d4mDZ1K7RMt9nnV59" target="_blank" rel="noopener"><span class="name">お店の情報</span><span class="note">場所・口コミ</span></a></li>
-    <li><a href="https://calendar.google.com/calendar/embed?src=749335330c9086df78a7b71da0baa4ae4dd4e7968ee0b6b307e91743946be5d1%40group.calendar.google.com&amp;ctz=Asia%2FTokyo" target="_blank" rel="noopener"><span class="name">イベントカレンダー</span><span class="note">開催日をカレンダーで見る</span></a></li>
-    <li><a href="https://docs.google.com/document/d/1iJaRuo0zo3QP0qs68ErYgJFre5kST_Mm6OnAquFBldU/edit?usp=sharing" target="_blank" rel="noopener"><span class="name">案内資料</span><span class="note">一日店長・イベント開催をご検討の方へ</span></a></li>
-    <li><a href="https://x.com/EBE_Kyoto?s=20" target="_blank" rel="noopener"><span class="name">X</span><span class="note">@EBE_Kyoto</span></a></li>
-    <li><a href="https://www.instagram.com/edenkyoto/" target="_blank" rel="noopener"><span class="name">Instagram</span><span class="note">@edenkyoto</span></a></li>
-  </ul>
+<header>
+  <div class="wrap header-in">
+    <a class="logo" href="#top">イベントバーエデン京都<small>EVENT BAR EDEN KYOTO</small></a>
+    <nav>
+      <a href="#schedule">スケジュール</a>
+      <a href="#recruit">一日店長募集</a>
+      <a href="#about">お店について</a>
+      <a href="#staff">スタッフ</a>
+      <a href="#posts">みんなの投稿</a>
+      <a href="#contact">お問い合わせ</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+  <div class="hero">
+    <p class="eyebrow">KYOTO · GION</p>
+    <h1>イベントバー<br>エデン京都</h1>
+    <p class="lead">京都・祇園で、毎日日替わりの一日店長がイベントを開催するバーです。</p>
+    <div class="hero-cta">
+      <a class="btn" href="#schedule">スケジュールを見る</a>
+      <a class="btn ghost" href="#recruit">一日店長をやってみたい</a>
+    </div>
+  </div>
+
+  <section id="soon">
+    <h2><span class="en">COMING UP</span>向こう一週間のイベント</h2>
+    <p class="section-note">直近の開催予定です。基本は予約不要、ふらっとどうぞ。</p>
+    <div id="soon-list"></div>
+  </section>
+
+  <section id="vacancy-top">
+    <h2><span class="en">WANTED</span>一日店長急募</h2>
+    <p class="section-note">向こう二週間で空いている日です。気になる日があれば募集要項へどうぞ。</p>
+    <div id="vacancy-list"></div>
+  </section>
+
+  <section id="schedule">
+    <h2><span class="en">SCHEDULE</span>スケジュール</h2>
+    <p class="section-note">イベント名をタップすると詳細が開きます。</p>
+    <div class="tabs">
+      <button id="tab-upcoming" class="active" type="button">今後の予定</button>
+      <button id="tab-past" type="button">過去のイベント</button>
+    </div>
+    <div id="schedule-list"></div>
+  </section>
+
+  <section id="recruit">
+    <h2><span class="en">ONE-DAY MANAGER</span>一日店長・イベント開催のご案内</h2>
+    <p class="section-note">イベントバーエデン京都では、一日店長としてイベントを開催してくださる方を毎日日替わりで募集しています。</p>
+    <div class="card">
+      <p style="margin-top:0"><strong>一日店長報酬：(当日の売上 − 1万円) × 0.4</strong><br>
+      集客や売上のノルマはありません。チャージ料金は自由に設定できます（特にご要望がなければ500円）。キャンセル料もありません。</p>
+      <p>初めての方も大歓迎です。店舗スタッフが常駐してサポートし、ドリンクは基本的にスタッフが作成します。</p>
+      <p style="margin-bottom:0">
+        <a class="btn line" href="https://line.me/ti/p/mniXZWhakh" target="_blank" rel="noopener">LINEで問い合わせる</a>
+        <a class="btn ghost" href="https://calendar.google.com/calendar/embed?src=749335330c9086df78a7b71da0baa4ae4dd4e7968ee0b6b307e91743946be5d1%40group.calendar.google.com&ctz=Asia%2FTokyo" target="_blank" rel="noopener">空き日程カレンダー</a>
+      </p>
+    </div>
+    <h3 style="margin:28px 0 12px">よくある質問</h3>
+    <div id="qa-list"></div>
+  </section>
+
+  <section id="about">
+    <h2><span class="en">ABOUT / ACCESS</span>お店について・アクセス</h2>
+    <p class="section-note">京都・祇園の小さなイベントバーです。</p>
+    <table class="info">
+      <tr><th>住所</th><td>〒605-0073<br>京都府京都市東山区祇園町北側347-152 加納ビル 2階<br>
+        <a href="https://maps.app.goo.gl/qz3cpQRcjaTsH42e8?g_st=ac" target="_blank" rel="noopener">Googleマップで開く</a></td></tr>
+      <tr><th>最寄り駅</th><td>阪急京都河原町駅 徒歩10分<br>京阪祇園四条駅 徒歩7分</td></tr>
+      <tr><th>定員</th><td>着席10席 / スタンディング20名程度</td></tr>
+      <tr><th>ドリンク</th><td>アルコール 700円〜 / ソフトドリンク 500円〜<br>一日店長考案のオリジナルメニューも提供可能です。</td></tr>
+      <tr><th>決済方法</th><td>現金、クレジットカード、各種電子マネー</td></tr>
+      <tr><th>喫煙</th><td>営業時間中は店内禁煙です。</td></tr>
+      <tr><th>設備</th><td>プロジェクター、マイク、Wi-Fi、コンセント利用可。店内備品のレンタル料はありません。</td></tr>
+    </table>
+  </section>
+
+  <section id="staff">
+    <h2><span class="en">STAFF</span>スタッフ</h2>
+    <div class="staff-grid" id="staff-list"></div>
+  </section>
+
+  <section id="posts">
+    <h2><span class="en">POSTS</span>みんなの投稿</h2>
+    <div class="posts-grid" id="posts-list"></div>
+    <p style="margin-top:16px">
+      <a class="btn ghost" href="https://x.com/search?q=%23%E3%82%A8%E3%83%87%E3%83%B3%E4%BA%AC%E9%83%BD&src=typed_query&f=live" target="_blank" rel="noopener">#エデン京都 をXで見る</a>
+      <a class="btn ghost" href="https://www.instagram.com/explore/tags/%E3%82%A8%E3%83%87%E3%83%B3%E4%BA%AC%E9%83%BD/" target="_blank" rel="noopener">Instagramで見る</a>
+    </p>
+  </section>
+
+  <section id="contact">
+    <h2><span class="en">CONTACT / LINKS</span>お問い合わせ・リンク</h2>
+    <p class="section-note">一日店長のご相談はLINEが早いです。</p>
+    <div class="link-list">
+      <a href="https://line.me/ti/p/mniXZWhakh" target="_blank" rel="noopener">LINE<small>一日店長・イベント利用の問い合わせ</small></a>
+      <a href="mailto:eden.kyoto.gion@gmail.com">メール<small>eden.kyoto.gion@gmail.com</small></a>
+      <a href="https://x.com/EBE_Kyoto" target="_blank" rel="noopener">X @EBE_Kyoto<small>最新情報はこちら</small></a>
+      <a href="https://www.instagram.com/edenkyoto" target="_blank" rel="noopener">Instagram @edenkyoto<small>写真はこちら</small></a>
+      <a href="https://maps.app.goo.gl/qz3cpQRcjaTsH42e8?g_st=ac" target="_blank" rel="noopener">Googleマップ<small>場所・口コミ</small></a>
+      <a href="https://drive.google.com/drive/folders/1Q-LmxWxAekWoGZiHrXhM1XgVHCQQW8TE?usp=sharing" target="_blank" rel="noopener">ロゴデータ<small>イベントフライヤー作成などにご利用ください</small></a>
+    </div>
+  </section>
 </main>
+
+<footer>
+  <div class="wrap">イベントバーエデン京都 — 京都市東山区祇園町北側347-152 加納ビル2階</div>
+</footer>
+
+<script>
+/* ============================================================
+   設定: Googleスプレッドシートを「ウェブに公開」して
+   CSVのURLをここに貼ると、シートの内容が自動で表示されます。
+   空のままの場合はサンプルデータが表示されます。
+   詳しい手順は README.md を見てください。
+============================================================ */
+const CONFIG = {
+  scheduleCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTd7cov4sNTXM61cOWdgVrQle2K4W-UIaPw3K6gudFy7imGKHCYLzlrPxGl8yIyJ_g8vgx9KDL3tbW_/pub?gid=0&single=true&output=csv",  // スケジュール用シートのCSV URL
+  postsCsvUrl: "",     // みんなの投稿用シートのCSV URL
+  staffCsvUrl: ""      // スタッフ用シートのCSV URL
+};
+
+const DOW = ["日","月","火","水","木","金","土"];
+const today = new Date(); today.setHours(0,0,0,0);
+
+function offsetDate(days){
+  const d = new Date(today); d.setDate(d.getDate()+days);
+  return d.toISOString().slice(0,10);
+}
+
+/* シート未接続のときのサンプル（日付は今日からの相対日） */
+const SAMPLE_SCHEDULE = [
+  {date:offsetDate(-7), type:"イベント", title:"（サンプル）過去のイベント例", open:"18:00", start:"19:00", showStart:"する", end:"23:00", host:"サンプル店長", charge:"500円", reservation:"予約不要", flyer:"", detail:"過去のイベントはここに残ります。あとからシートに行を追加するだけで増やせます。", sns:""},
+  {date:offsetDate(1), type:"イベント", title:"（サンプル）一日店長イベント", open:"18:00", start:"", showStart:"しない", end:"23:00", host:"サンプル店長", charge:"500円", reservation:"予約不要", flyer:"", detail:"詳細文がここに入ります。STARTの表示はシートで「する／しない」を選べます。", sns:""},
+  {date:offsetDate(2), type:"募集中", title:"", open:"", start:"", showStart:"しない", end:"", host:"", charge:"", reservation:"", flyer:"", detail:"", sns:""},
+  {date:offsetDate(3), type:"イベント", title:"（サンプル）トークイベント", open:"18:30", start:"19:00", showStart:"する", end:"22:00", host:"ゲスト出演者", charge:"1,000円", reservation:"予約制", flyer:"", detail:"予約制のイベントはバッジで表示されます。XやInstagramの投稿URLをシートに貼ると、ここに埋め込み表示されます。", sns:""},
+  {date:offsetDate(5), type:"イベント", title:"（サンプル）交流会ナイト", open:"19:00", start:"", showStart:"しない", end:"24:00", host:"サンプル店長", charge:"500円", reservation:"予約不要", flyer:"", detail:"フライヤー画像のURLをシートに貼ると詳細に表示されます。Googleドライブの共有リンクも使えます。", sns:""},
+  {date:offsetDate(6), type:"募集中", title:"", open:"", start:"", showStart:"しない", end:"", host:"", charge:"", reservation:"", flyer:"", detail:"", sns:""},
+  {date:offsetDate(9), type:"募集中", title:"", open:"", start:"", showStart:"しない", end:"", host:"", charge:"", reservation:"", flyer:"", detail:"", sns:""},
+  {date:offsetDate(12), type:"イベント", title:"（サンプル）来週のイベント", open:"18:00", start:"19:00", showStart:"する", end:"23:00", host:"サンプル店長", charge:"500円", reservation:"予約不要", flyer:"", detail:"トップの「向こう一週間」には出ず、スケジュール一覧にだけ出る例です。", sns:""}
+];
+
+const SAMPLE_STAFF = [
+  {name:"（スタッフ名）", role:"店長", photo:"", bio:"プロフィール準備中です。", sns:""}
+];
+
+const QA = [
+  ["初めてでも一日店長できますか？","大歓迎です。店舗スタッフが常駐してサポートしますのでご安心ください。"],
+  ["お酒が作れなくてはダメですか？","ドリンクは基本的にスタッフが作成します。もし自分でも作りたいというご希望があれば、事前にレクチャーします。"],
+  ["何人くらい集めれば開催できますか？","集客や売上のノルマはありません。イベント後に赤字補てんの請求などございませんのでご安心ください。ただ、イベント前にご自身のSNSやLINEなどでご友人への宣伝を必ずお願いします。"],
+  ["一人で開催しても大丈夫ですか？","大丈夫です。"],
+  ["報酬はいつ、どのようにもらえますか？","閉店後に現金でお渡しします。その際、領収書のご記入をお願いします。"],
+  ["チャージ料金は自由に設定できますか？","自由です。特にご要望がなければ500円で設定します。"],
+  ["日程を押さえた後、キャンセル料はありますか？","ありません。ただ、キャンセルの理由が悪質であると判断される場合、今後のご利用をお断りする場合がございます。"],
+  ["プロジェクターやマイクは使えますか？","ご利用可能です。全ての店内備品についてレンタル料はありません。"],
+  ["音楽は流せますか？","流せます。ご自身のスマートフォンからでも流せます。事前にYouTubeのプレイリストを送ってくださればこちらで流すこともできます。"],
+  ["Wi-Fiはありますか？","あります。"],
+  ["コンセントは使えますか？","使えます。充電したい場合などお気軽にどうぞ。"],
+  ["準備、撤収時間はどれくらいありますか？","当日は開店時間の15分前にお越しいただければ問題なく準備は終わりますが、それ以前の時間にお越しになっていただいても大丈夫です。事前にご連絡ください。撤収時間についても規定ありません。"],
+  ["喫煙できますか？","営業時間中は店内禁煙です。"],
+  ["荷物を事前に送ることはできますか？","可能です。事前にお知らせください。"],
+  ["見学だけでもできますか？","可能です。事前にお知らせください。"]
+];
+
+function esc(s){
+  return String(s ?? "").replace(/[&<>"']/g, c =>
+    ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function parseDate(s){
+  const d = new Date(String(s).trim().replace(/\//g,"-") + "T00:00:00");
+  return isNaN(d) ? null : d;
+}
+function fmtMD(d){ return (d.getMonth()+1) + "/" + d.getDate(); }
+function driveImage(url){
+  if(!url) return "";
+  const m = String(url).match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);
+  if(m) return "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w1000";
+  return url;
+}
+function parseCSV(text){
+  const rows = []; let row = [], cell = "", inQ = false;
+  for(let i=0;i<text.length;i++){
+    const c = text[i], n = text[i+1];
+    if(inQ){
+      if(c === '"' && n === '"'){ cell += '"'; i++; }
+      else if(c === '"'){ inQ = false; }
+      else cell += c;
+    } else if(c === '"'){ inQ = true; }
+    else if(c === ","){ row.push(cell); cell = ""; }
+    else if(c === "\n"){ row.push(cell); rows.push(row); row = []; cell = ""; }
+    else if(c !== "\r"){ cell += c; }
+  }
+  if(cell !== "" || row.length){ row.push(cell); rows.push(row); }
+  if(!rows.length) return [];
+  const head = rows[0].map(h => h.trim());
+  return rows.slice(1).filter(r => r.some(v => v.trim() !== ""))
+    .map(r => Object.fromEntries(head.map((h,i) => [h, (r[i] ?? "").trim()])));
+}
+async function loadCSV(url, fallback){
+  if(!url) return {rows: fallback, sample: true};
+  try{
+    const res = await fetch(url);
+    if(!res.ok) throw new Error(res.status);
+    return {rows: parseCSV(await res.text()), sample: false};
+  }catch(e){
+    console.warn("シートの読み込みに失敗しました。サンプルを表示します。", e);
+    return {rows: fallback, sample: true};
+  }
+}
+function snsEmbed(url){
+  if(!url) return "";
+  const u = esc(url.trim());
+  if(/x\.com|twitter\.com/.test(url))
+    return `<div class="sns-embed"><blockquote class="twitter-tweet"><a href="${u}"></a></blockquote></div>`;
+  if(/instagram\.com/.test(url))
+    return `<div class="sns-embed"><blockquote class="instagram-media" data-instgrm-permalink="${u}" data-instgrm-version="14"></blockquote></div>`;
+  return `<p><a href="${u}" target="_blank" rel="noopener">関連投稿を見る</a></p>`;
+}
+let snsLoaded = false;
+function loadSnsScripts(){
+  if(snsLoaded) return; snsLoaded = true;
+  const x = document.createElement("script");
+  x.src = "https://platform.x.com/widgets.js"; x.async = true;
+  document.body.appendChild(x);
+  const ig = document.createElement("script");
+  ig.src = "https://www.instagram.com/embed.js"; ig.async = true;
+  document.body.appendChild(ig);
+}
+function eventCard(ev){
+  const d = parseDate(ev.date); if(!d) return "";
+  const dowClass = d.getDay() === 6 ? "sat" : d.getDay() === 0 ? "sun" : "";
+  const times = [];
+  if(ev.open) times.push("OPEN " + esc(ev.open));
+  if(ev.start && ev.showStart !== "しない") times.push("START " + esc(ev.start));
+  if(ev.end) times.push("〜" + esc(ev.end));
+  const badges = [];
+  if(ev.reservation) badges.push(`<span class="badge${ev.reservation.includes("予約制") ? " warn" : ""}">${esc(ev.reservation)}</span>`);
+  if(ev.charge) badges.push(`<span class="badge gray">チャージ ${esc(ev.charge)}</span>`);
+  const flyer = driveImage(ev.flyer);
+  const hasDetail = ev.detail || flyer || ev.sns;
+  return `<article class="event">
+    <div class="datebox ${dowClass}"><div class="md">${fmtMD(d)}</div><div class="dow">${DOW[d.getDay()]}曜日</div></div>
+    <div class="event-main">
+      <h3 class="event-title">${esc(ev.title || "イベント")}</h3>
+      <div class="event-meta">${times.join(" / ")}${ev.host ? "　一日店長・出演：" + esc(ev.host) : ""}</div>
+      ${badges.length ? `<div class="badges">${badges.join("")}</div>` : ""}
+      ${hasDetail ? `<button class="toggle" type="button">詳細を見る ▾</button>
+      <div class="event-detail">
+        ${flyer ? `<img class="flyer" src="${esc(flyer)}" alt="フライヤー" loading="lazy">` : ""}
+        ${ev.detail ? `<p style="margin:0;white-space:pre-wrap">${esc(ev.detail)}</p>` : ""}
+        ${snsEmbed(ev.sns)}
+      </div>` : ""}
+    </div>
+  </article>`;
+}
+function bindToggles(container){
+  container.querySelectorAll(".toggle").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const card = btn.closest(".event");
+      const open = card.classList.toggle("open");
+      btn.textContent = open ? "閉じる ▴" : "詳細を見る ▾";
+      if(open) loadSnsScripts();
+    });
+  });
+}
+function renderList(el, events, emptyText){
+  el.innerHTML = events.length ? events.map(eventCard).join("")
+    : `<div class="empty">${emptyText}</div>`;
+  bindToggles(el);
+}
+
+let allEvents = [];
+function renderSchedule(mode){
+  const list = document.getElementById("schedule-list");
+  const events = allEvents.filter(ev => {
+    const d = parseDate(ev.date);
+    return d && ev.type !== "募集中" && (mode === "past" ? d < today : d >= today);
+  }).sort((a,b) => mode === "past"
+    ? parseDate(b.date) - parseDate(a.date)
+    : parseDate(a.date) - parseDate(b.date));
+  renderList(list, events, mode === "past"
+    ? "過去のイベントはまだ登録されていません。"
+    : "今後のイベントは準備中です。");
+}
+
+async function init(){
+  document.getElementById("qa-list").innerHTML = QA.map(([q,a]) =>
+    `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
+
+  const sched = await loadCSV(CONFIG.scheduleCsvUrl, SAMPLE_SCHEDULE);
+  allEvents = sched.rows;
+  if(sched.sample){
+    const note = document.createElement("span");
+    note.className = "sample-note";
+    note.textContent = "試作のためサンプル表示中（シート接続で実データに切り替わります）";
+    document.getElementById("soon").prepend(note);
+  }
+  const inDays = (ev, days) => {
+    const d = parseDate(ev.date);
+    return d && d >= today && d <= new Date(today.getTime() + days*86400000);
+  };
+  const soon = allEvents.filter(ev => ev.type !== "募集中" && inDays(ev, 7))
+    .sort((a,b) => parseDate(a.date) - parseDate(b.date));
+  renderList(document.getElementById("soon-list"), soon,
+    "向こう一週間のイベントは準備中です。スケジュールをご覧ください。");
+
+  const vacancies = allEvents.filter(ev => ev.type === "募集中" && inDays(ev, 14))
+    .sort((a,b) => parseDate(a.date) - parseDate(b.date));
+  document.getElementById("vacancy-list").innerHTML = vacancies.length
+    ? `<div class="vacancy-grid">${vacancies.map(ev => {
+        const d = parseDate(ev.date);
+        return `<a class="vacancy" href="#recruit">
+          <div class="md">${fmtMD(d)}（${DOW[d.getDay()]}）</div>
+          <div class="label">一日店長募集中</div></a>`;
+      }).join("")}</div>`
+    : `<div class="empty">向こう二週間は空きがありません。先の日程はLINEでお問い合わせください。</div>`;
+
+  renderSchedule("upcoming");
+  const tabUp = document.getElementById("tab-upcoming");
+  const tabPast = document.getElementById("tab-past");
+  tabUp.addEventListener("click", () => {
+    tabUp.classList.add("active"); tabPast.classList.remove("active");
+    renderSchedule("upcoming");
+  });
+  tabPast.addEventListener("click", () => {
+    tabPast.classList.add("active"); tabUp.classList.remove("active");
+    renderSchedule("past");
+  });
+
+  const staff = await loadCSV(CONFIG.staffCsvUrl, SAMPLE_STAFF);
+  document.getElementById("staff-list").innerHTML = staff.rows.map(s => `
+    <div class="staff-card">
+      ${s.photo ? `<img src="${esc(driveImage(s.photo))}" alt="${esc(s.name)}">` : ""}
+      <h3>${esc(s.name)}</h3>
+      ${s.role ? `<div class="role">${esc(s.role)}</div>` : ""}
+      ${s.bio ? `<p>${esc(s.bio)}</p>` : ""}
+      ${s.sns ? `<p><a href="${esc(s.sns)}" target="_blank" rel="noopener">SNSを見る</a></p>` : ""}
+    </div>`).join("");
+
+  const posts = await loadCSV(CONFIG.postsCsvUrl, []);
+  const postsEl = document.getElementById("posts-list");
+  if(posts.rows.length){
+    postsEl.innerHTML = posts.rows.map(p => `<div>${snsEmbed(p.url)}</div>`).join("");
+    loadSnsScripts();
+  }else{
+    postsEl.innerHTML = `<div class="empty">投稿は準備中です。</div>`;
+  }
+}
+init();
+</script>
 </body>
 </html>
