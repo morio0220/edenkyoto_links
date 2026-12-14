@@ -78,6 +78,13 @@ h2 .en{display:block;font-size:11px;letter-spacing:.28em;color:var(--accent);fon
 .tabs button{border:1px solid var(--line);background:var(--surface);border-radius:999px;
   padding:7px 18px;font-size:14px;font-weight:600;cursor:pointer;color:var(--muted)}
 .tabs button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.month{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);margin-bottom:10px;overflow:hidden}
+.month-head{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:none;border:none;padding:15px 18px;font-size:16px;font-weight:700;color:var(--ink);cursor:pointer;text-align:left}
+.month-head .count{font-size:13px;font-weight:600;color:var(--muted)}
+.month-head .arrow{color:var(--accent);font-size:14px}
+.month-body{display:none;padding:0 14px 14px}
+.month.open .month-body{display:block}
 table.info{width:100%;border-collapse:collapse;background:var(--surface);
   border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
 table.info th,table.info td{padding:13px 18px;text-align:left;vertical-align:top;
@@ -154,12 +161,8 @@ footer{margin-top:64px;border-top:1px solid var(--line);padding:28px 0 40px;colo
 
   <section id="schedule">
     <h2><span class="en">SCHEDULE</span>スケジュール</h2>
-    <p class="section-note">イベント名をタップすると詳細が開きます。</p>
-    <div class="tabs">
-      <button id="tab-upcoming" class="active" type="button">今後の予定</button>
-      <button id="tab-past" type="button">過去のイベント</button>
-    </div>
-    <div id="schedule-list"></div>
+    <p class="section-note">月を選ぶと開きます。</p>
+    <div id="month-list"></div>
   </section>
 
   <section id="recruit">
@@ -363,7 +366,7 @@ function eventCard(ev){
   return `<article class="event">
     <div class="datebox ${dowClass}"><div class="md">${fmtMD(d)}</div><div class="dow">${DOW[d.getDay()]}曜日</div></div>
     <div class="event-main">
-      <h3 class="event-title">${esc(ev.title || "イベント")}</h3>
+      <h3 class="event-title">${esc(ev.title || (ev.type === "募集中" ? "一日店長募集中" : "イベント"))}</h3>
       <div class="event-meta">${times.join(" / ")}${ev.host ? "　一日店長・出演：" + esc(ev.host) : ""}</div>
       ${badges.length ? `<div class="badges">${badges.join("")}</div>` : ""}
       ${hasDetail ? `<button class="toggle" type="button">詳細を見る ▾</button>
@@ -392,17 +395,43 @@ function renderList(el, events, emptyText){
 }
 
 let allEvents = [];
-function renderSchedule(mode){
-  const list = document.getElementById("schedule-list");
-  const events = allEvents.filter(ev => {
+function renderSchedule(){
+  const wrap = document.getElementById("month-list");
+  const byMonth = new Map();
+  allEvents.forEach(ev => {
     const d = parseDate(ev.date);
-    return d && ev.type !== "募集中" && (mode === "past" ? d < today : d >= today);
-  }).sort((a,b) => mode === "past"
-    ? parseDate(b.date) - parseDate(a.date)
-    : parseDate(a.date) - parseDate(b.date));
-  renderList(list, events, mode === "past"
-    ? "過去のイベントはまだ登録されていません。"
-    : "今後のイベントは準備中です。");
+    if(!d) return;
+    const key = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0");
+    if(!byMonth.has(key)) byMonth.set(key, []);
+    byMonth.get(key).push(ev);
+  });
+  const keys = [...byMonth.keys()].sort().reverse();
+  if(!keys.length){
+    wrap.innerHTML = `<div class="empty">スケジュールは準備中です。</div>`;
+    return;
+  }
+  wrap.innerHTML = keys.map(key => {
+    const [y,m] = key.split("-");
+    const events = byMonth.get(key).slice()
+      .sort((a,b) => parseDate(a.date) - parseDate(b.date));
+    return `<div class="month">
+      <button class="month-head" type="button" aria-expanded="false">
+        <span>${y}年${Number(m)}月</span>
+        <span class="count">${events.length}件</span>
+        <span class="arrow">開く ▾</span>
+      </button>
+      <div class="month-body">${events.map(eventCard).join("")}</div>
+    </div>`;
+  }).join("");
+  wrap.querySelectorAll(".month-head").forEach(head => {
+    head.addEventListener("click", () => {
+      const box = head.closest(".month");
+      const open = box.classList.toggle("open");
+      head.setAttribute("aria-expanded", open ? "true" : "false");
+      head.querySelector(".arrow").textContent = open ? "閉じる ▴" : "開く ▾";
+    });
+  });
+  bindToggles(wrap);
 }
 
 async function init(){
@@ -437,17 +466,7 @@ async function init(){
       }).join("")}</div>`
     : `<div class="empty">向こう二週間は空きがありません。先の日程はLINEでお問い合わせください。</div>`;
 
-  renderSchedule("upcoming");
-  const tabUp = document.getElementById("tab-upcoming");
-  const tabPast = document.getElementById("tab-past");
-  tabUp.addEventListener("click", () => {
-    tabUp.classList.add("active"); tabPast.classList.remove("active");
-    renderSchedule("upcoming");
-  });
-  tabPast.addEventListener("click", () => {
-    tabPast.classList.add("active"); tabUp.classList.remove("active");
-    renderSchedule("past");
-  });
+  renderSchedule();
 
   const staff = await loadCSV(CONFIG.staffCsvUrl, SAMPLE_STAFF);
   document.getElementById("staff-list").innerHTML = staff.rows.map(s => `
@@ -462,7 +481,12 @@ async function init(){
   const posts = await loadCSV(CONFIG.postsCsvUrl, []);
   const postsEl = document.getElementById("posts-list");
   if(posts.rows.length){
-    postsEl.innerHTML = posts.rows.map(p => `<div>${snsEmbed(p.url)}</div>`).join("");
+    const shuffled = posts.rows.slice();
+    for(let i = shuffled.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    postsEl.innerHTML = shuffled.map(p => `<div>${snsEmbed(p.url)}</div>`).join("");
     loadSnsScripts();
   }else{
     postsEl.innerHTML = `<div class="empty">投稿は準備中です。</div>`;
