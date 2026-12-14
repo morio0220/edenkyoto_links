@@ -105,6 +105,9 @@ details.qa p{margin:8px 0 2px;color:#39423d}
   scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:12px}
 .posts-grid>*{flex:0 0 min(85vw,340px);scroll-snap-align:start;min-width:0}
 .posts-grid .sns-embed{margin-top:0}
+.post-slot{min-height:220px;background:var(--surface);border:1px solid var(--line);
+  border-radius:12px}
+.post-slot.loaded{min-height:0;background:none;border:none}
 .link-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
 .link-list a{background:var(--surface);border:1px solid var(--line);border-radius:12px;
   padding:16px 18px;text-decoration:none;color:var(--ink);font-weight:600}
@@ -489,8 +492,22 @@ async function init(){
       const j = Math.floor(Math.random() * (i + 1));
       [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
     }
-    postsEl.innerHTML = shuffled.map(p => `<div>${snsEmbed(p.url)}</div>`).join("");
-    loadSnsScripts();
+    /* 投稿が多いので、横スクロールで近づいたものから順に読み込む */
+    postsEl.innerHTML = shuffled.map(p =>
+      `<div class="post-slot" data-url="${esc(p.url)}"></div>`).join("");
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if(!en.isIntersecting) return;
+        const slot = en.target;
+        io.unobserve(slot);
+        slot.classList.add("loaded");
+        slot.innerHTML = snsEmbed(slot.dataset.url);
+        loadSnsScripts();
+        if(window.twttr && twttr.widgets) twttr.widgets.load(slot);
+        if(window.instgrm && instgrm.Embeds) instgrm.Embeds.process();
+      });
+    }, {root: postsEl, rootMargin: "0px 800px"});
+    postsEl.querySelectorAll(".post-slot").forEach(el => io.observe(el));
   }else{
     postsEl.innerHTML = `<div class="empty">投稿は準備中です。</div>`;
   }
