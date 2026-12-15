@@ -294,8 +294,15 @@ function esc(s){
     ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 function parseDate(s){
-  const d = new Date(String(s).trim().replace(/\//g,"-") + "T00:00:00");
+  /* 2027-1-1 のような月日が1桁の書き方でも読めるようにする */
+  const m = String(s).trim().match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+  if(!m) return null;
+  const d = new Date(Number(m[1]), Number(m[2])-1, Number(m[3]));
   return isNaN(d) ? null : d;
+}
+function fmtTime(t){
+  const m = String(t || "").trim().match(/^(\d{1,2}):(\d{2})/);
+  return m ? m[1] + ":" + m[2] : String(t || "").trim();
 }
 function fmtMD(d){ return (d.getMonth()+1) + "/" + d.getDate(); }
 function driveImage(url){
@@ -361,9 +368,9 @@ function eventCard(ev){
   const d = parseDate(ev.date); if(!d) return "";
   const dowClass = d.getDay() === 6 ? "sat" : d.getDay() === 0 ? "sun" : "";
   const times = [];
-  if(ev.open) times.push("OPEN " + esc(ev.open));
-  if(ev.start && ev.showStart !== "しない") times.push("START " + esc(ev.start));
-  if(ev.end) times.push("〜" + esc(ev.end));
+  if(ev.open) times.push("OPEN " + esc(fmtTime(ev.open)));
+  if(ev.start && ev.showStart !== "しない") times.push("START " + esc(fmtTime(ev.start)));
+  if(ev.end) times.push("〜" + esc(fmtTime(ev.end)));
   const badges = [];
   if(ev.reservation) badges.push(`<span class="badge${ev.reservation.includes("予約制") ? " warn" : ""}">${esc(ev.reservation)}</span>`);
   if(ev.charge) badges.push(`<span class="badge gray">チャージ ${esc(ev.charge)}</span>`);
@@ -445,7 +452,8 @@ async function init(){
     `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
 
   const sched = await loadCSV(CONFIG.scheduleCsvUrl, SAMPLE_SCHEDULE);
-  allEvents = sched.rows;
+  /* 日付だけ入っていて種別もイベント名もない行は表示しない */
+  allEvents = sched.rows.filter(ev => (ev.type || "").trim() || (ev.title || "").trim());
   if(sched.sample){
     const note = document.createElement("span");
     note.className = "sample-note";
