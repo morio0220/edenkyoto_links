@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>エデン京都・一日店長の一問一答</title>
+    <style>
+      * { box-sizing: border-box; }
+      :root {
+        --bg: #f7f8f3;
+        --card: #ffffff;
+        --ink: #22302a;
+        --muted: #68766d;
+        --green: #1e5c46;
+        --green-dark: #174a39;
+        --green-tint: #e7f0e9;
+        --line: #e0e6da;
+        --error: #b3261e;
+      }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP",
+          "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+        line-height: 1.65;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      main { max-width: 640px; margin: 0 auto; padding: 28px 18px 40px; }
+      button, input, textarea { font: inherit; }
+      button { cursor: pointer; }
+      a { color: var(--green); }
+
+      .eyebrow {
+        margin: 0 0 6px;
+        font-size: 12px;
+        letter-spacing: 0.18em;
+        color: var(--green);
+        font-weight: 700;
+      }
+      h1 { margin: 0 0 10px; font-size: clamp(26px, 6vw, 34px); line-height: 1.35; }
+      h2 { margin: 0 0 6px; font-size: clamp(20px, 5vw, 24px); line-height: 1.45; }
+      .lead { margin: 0 0 20px; color: var(--muted); }
+      .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; padding: 0; list-style: none; }
+      .meta li {
+        background: var(--green-tint); color: var(--green-dark);
+        border-radius: 999px; padding: 4px 14px; font-size: 13px; font-weight: 700;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 24px 20px;
+      }
+      @media (min-width: 560px) { .card { padding: 32px 32px; } }
+
+      .progress-row {
+        display: flex; justify-content: space-between; align-items: baseline;
+        font-size: 13px; color: var(--muted); margin-bottom: 8px;
+      }
+      .progress-row strong { color: var(--green); font-size: 15px; }
+      .progress { height: 6px; background: var(--green-tint); border-radius: 999px; overflow: hidden; margin-bottom: 26px; }
+      .progress > div { height: 100%; background: var(--green); border-radius: 999px; transition: width 0.3s ease; }
+      @media (prefers-reduced-motion: reduce) { .progress > div { transition: none; } }
+
+      .q-note { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+      .rule {
+        background: var(--green-tint);
+        border-radius: 12px;
+        padding: 12px 16px;
+        font-size: 14px;
+        color: var(--green-dark);
+        margin: 20px 0 0;
+      }
+      .rule strong { display: block; font-size: 12px; letter-spacing: 0.08em; margin-bottom: 2px; }
+
+      .options { display: grid; gap: 10px; margin: 18px 0 0; }
+      .option {
+        display: flex; align-items: center; gap: 12px;
+        width: 100%; min-height: 56px; text-align: left;
+        background: #fff; border: 1.5px solid var(--line); border-radius: 14px;
+        padding: 12px 16px; color: var(--ink); font-size: 16px;
+      }
+      .option small { display: block; color: var(--muted); font-size: 13px; }
+      .option .mark {
+        flex: none; width: 22px; height: 22px; border-radius: 50%;
+        border: 2px solid #c4cfc0; position: relative;
+      }
+      .option.square .mark { border-radius: 6px; }
+      .option[aria-checked="true"] { border-color: var(--green); background: var(--green-tint); font-weight: 700; }
+      .option[aria-checked="true"] .mark { border-color: var(--green); background: var(--green); }
+      .option[aria-checked="true"] .mark::after {
+        content: ""; position: absolute; inset: 0; margin: auto;
+        width: 8px; height: 8px; border-radius: 50%; background: #fff;
+      }
+      .option.square[aria-checked="true"] .mark::after {
+        width: 11px; height: 6px; border-radius: 0; background: transparent;
+        border-left: 2.5px solid #fff; border-bottom: 2.5px solid #fff;
+        transform: rotate(-45deg) translate(1px, -1px);
+      }
+
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+      .chip {
+        min-height: 44px; padding: 8px 16px; border-radius: 999px;
+        border: 1.5px solid var(--line); background: #fff; color: var(--ink); font-size: 15px;
+      }
+      .chip[aria-pressed="true"] { border-color: var(--green); background: var(--green-tint); color: var(--green-dark); font-weight: 700; }
+
+      label.field { display: block; margin: 18px 0 0; font-weight: 700; font-size: 14px; }
+      label.field .opt { color: var(--muted); font-weight: 400; }
+      input[type="text"], input[type="tel"], input[type="number"], input[type="date"], input[type="time"], textarea {
+        width: 100%; margin-top: 6px; padding: 12px 14px; min-height: 52px;
+        border: 1.5px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink);
+        font-size: 16px;
+      }
+      input:focus, textarea:focus { outline: 2px solid var(--green); outline-offset: 1px; border-color: var(--green); }
+      .amount-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+      .amount-row input { margin-top: 0; max-width: 180px; }
+      .date-grid { display: grid; gap: 4px; }
+      .time-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .hint { margin: 6px 0 0; font-size: 13px; color: var(--muted); font-weight: 400; }
+      .error { margin: 14px 0 0; color: var(--error); font-size: 14px; font-weight: 700; }
+      .error:empty { display: none; }
+
+      .nav {
+        position: sticky; bottom: 0;
+        display: flex; gap: 10px; align-items: center;
+        margin-top: 28px; padding: 14px 0 calc(6px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        background: linear-gradient(transparent, var(--card) 30%);
+      }
+      .btn {
+        min-height: 52px; padding: 12px 26px; border-radius: 999px;
+        border: 1.5px solid var(--green); font-size: 16px; font-weight: 700;
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        text-decoration: none;
+      }
+      .btn-primary { background: var(--green); color: #fff; flex: 1; }
+      .btn-primary:active { background: var(--green-dark); }
+      .btn-ghost { background: #fff; color: var(--green); }
+      .btn-line { background: #06c755; border-color: #06c755; color: #fff; flex: 1; }
+      .btn-block { width: 100%; flex: none; }
+
+      .restart-row { text-align: center; margin-top: 18px; }
+      .link-btn {
+        background: none; border: none; color: var(--muted);
+        font-size: 14px; text-decoration: underline; min-height: 44px; padding: 8px 12px;
+      }
+
+      /* 結果 */
+      .plan-rows { margin: 18px 0 0; border-top: 1px solid var(--line); }
+      .plan-row {
+        display: flex; align-items: baseline; gap: 12px;
+        padding: 12px 0; border-bottom: 1px solid var(--line);
+      }
+      .plan-row dt { flex: none; width: 108px; color: var(--muted); font-size: 13px; font-weight: 700; }
+      .plan-row dd { margin: 0; flex: 1; font-weight: 700; overflow-wrap: anywhere; }
+      .plan-row .edit {
+        flex: none; background: none; border: none; color: var(--green);
+        font-size: 13px; font-weight: 700; min-height: 36px; padding: 6px 4px; text-decoration: underline;
+      }
+      .section-title { margin: 30px 0 4px; font-size: 18px; }
+      .reward {
+        background: var(--green-tint); border-radius: 14px; padding: 16px 18px; margin-top: 14px;
+        color: var(--green-dark); font-size: 15px;
+      }
+      .reward p { margin: 0 0 6px; }
+      .reward p:last-child { margin-bottom: 0; }
+      .reward .formula { font-size: 17px; font-weight: 700; }
+      textarea.message { min-height: 220px; line-height: 1.7; resize: vertical; }
+      .send-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+      .send-row .btn { flex: 1 1 200px; }
+      footer { margin-top: 28px; text-align: center; font-size: 13px; color: var(--muted); }
+      footer a { display: inline-block; padding: 8px 6px; }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <!-- スタート -->
+      <section id="screen-intro">
+        <p class="eyebrow">EVENT BAR EDEN KYOTO</p>
+        <h1>一日店長の一問一答</h1>
+        <p class="lead">質問に答えていくと、あなたの一日店長プランと、LINEで送れる申込み文ができます。</p>
+        <ul class="meta">
+          <li>全8問</li>
+          <li>目安2分</li>
+          <li>初めてでもOK</li>
+        </ul>
+        <div class="card">
+          <p style="margin:0 0 18px;">エデン京都では、毎日日替わりで一日店長を募集しています。店舗スタッフが常駐してサポートするので、初めての人でも大丈夫です。まずは気軽に答えてみてください。</p>
+          <button type="button" class="btn btn-primary btn-block" id="start-btn">はじめる</button>
+        </div>
+      </section>
+
+      <!-- 質問 -->
+      <section id="screen-quiz" hidden>
+        <div class="card">
+          <div class="progress-row">
+            <span><strong id="progress-num">1</strong> / 8問</span>
+            <span id="progress-label"></span>
+          </div>
+          <div class="progress" aria-hidden="true"><div id="progress-bar" style="width:12.5%"></div></div>
+
+          <div id="question-body"></div>
+          <p class="error" id="error" role="alert"></p>
+
+          <div class="nav">
+            <button type="button" class="btn btn-ghost" id="back-btn">戻る</button>
+            <button type="button" class="btn btn-primary" id="next-btn">次へ</button>
+          </div>
+        </div>
+        <div class="restart-row">
+          <button type="button" class="link-btn" id="restart-btn">最初からやり直す</button>
+        </div>
+      </section>
+
+      <!-- 結果 -->
+      <section id="screen-result" hidden>
+        <p class="eyebrow">YOUR PLAN</p>
+        <h1 style="font-size:clamp(24px,6vw,30px);">あなたの一日店長プラン</h1>
+        <p class="lead">内容を確認して、申込み文をLINEで送ってください。日程や内容は、送ったあとに相談して調整できます。</p>
+
+        <div class="card">
+          <h2 style="font-size:18px;">イベント名（仮）</h2>
+          <p class="q-note" style="margin-bottom:0;">候補から選ぶか、自由に書き換えられます。</p>
+          <div class="chips" id="name-candidates"></div>
+          <label class="field" for="event-name">イベント名
+            <input type="text" id="event-name" autocomplete="off" />
+          </label>
+
+          <dl class="plan-rows" id="plan-rows"></dl>
+
+          <h3 class="section-title">報酬の目安</h3>
+          <div class="reward">
+            <p class="formula">報酬 ＝（当日の売上 − 1万円）× 0.4</p>
+            <p>たとえば売上3万円なら8,000円、5万円なら16,000円です。売上が1万円以下の場合の扱いは、申込み時にご確認ください。</p>
+            <p>報酬は閉店後に現金でお渡しします。領収書への記入をお願いしています。</p>
+          </div>
+          <p class="hint" style="margin-top:14px;">当日は開店15分前に来れば準備が終わります。キャンセル料はありません。</p>
+
+          <h3 class="section-title">LINEで送る申込み文</h3>
+          <p class="q-note" style="margin-bottom:0;">コピーして、LINEのトークに貼って送ってください。</p>
+          <textarea class="message" id="message" readonly aria-label="申込み文"></textarea>
+          <div class="send-row">
+            <button type="button" class="btn btn-ghost" id="copy-btn">申込み文をコピー</button>
+            <a class="btn btn-line" href="https://line.me/ti/p/mniXZWhakh" target="_blank" rel="noopener">LINEを開く</a>
+          </div>
+          <p class="hint" id="copy-feedback" aria-live="polite"></p>
+        </div>
+
+        <div class="restart-row">
+          <button type="button" class="link-btn" id="restart-btn-result">最初からやり直す</button>
+        </div>
+      </section>
+
+      <footer>
+        <a href="https://morio0220.github.io/edenkyoto_links/" target="_blank" rel="noopener">イベントバーエデン京都 トップページ</a>
+      </footer>
+    </main>
+
+    <script>
+      var CALENDAR_URL = "https://calendar.google.com/calendar/embed?src=749335330c9086df78a7b71da0baa4ae4dd4e7968ee0b6b307e91743946be5d1%40group.calendar.google.com&ctz=Asia%2FTokyo";
+
+      var answers = null;
+      var step = 0;            // 1..8
+      var subStep = null;      // "interest" | "candidates" (Q1の「考え中」)
+      var editingFromResult = false;
+
+      function freshAnswers() {
+        return {
+          theme: "", interest: "",
+          chargeType: "", chargeAmount: "",
+          reservation: "", menu: "", menuDetail: "",
+          tools: [], dates: ["", ""], dateUndecided: false,
+          startTime: "", endTime: "", timeUndecided: false,
+          name: "", contact: "", eventName: ""
+        };
+      }
+
+      var $ = function (id) { return document.getElementById(id); };
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      /* ---------- 質問の定義 ---------- */
+      var THEME_EXAMPLES = ["推しを語る会", "ボードゲーム", "料理", "音楽", "社会問題", "婚活・恋活", "自助会", "学問", "性格診断", "貸し切り"];
+
+      var QUESTIONS = [
+        null,
+        { label: "テーマ", title: "どんなテーマでやりたいですか？",
+          rule: ["はじめてでも大丈夫", "一日店長が初めての人でもできます。当日は店舗スタッフが常駐してサポートします。"] },
+        { label: "チャージ", title: "チャージ（入場料）はどうしますか？",
+          rule: ["チャージは自由です", "金額は自由に決められます。希望がなければ500円が標準です。"] },
+        { label: "予約", title: "予約はどうしますか？" },
+        { label: "オリジナルメニュー", title: "オリジナルメニューを出したいですか？",
+          rule: ["ドリンクについて", "ドリンクは基本、店舗スタッフが作ります。自分で作りたい場合は事前にレクチャーもできます。一日店長考案のオリジナルメニューも出せます。"] },
+        { label: "使いたいもの", title: "使いたいものはありますか？（複数選択OK）",
+          rule: ["備品は無料です", "店内備品のレンタル料はありません。音楽はスマホから流す形でも、事前に送ったYouTubeプレイリストを店側で流す形でも大丈夫です。"] },
+        { label: "開催時間", title: "開催時間の希望はありますか？" },
+        { label: "名前・連絡先", title: "お名前を教えてください" },
+        { label: "希望日", title: "希望日を教えてください",
+          rule: ["当日とキャンセルについて", "当日は開店15分前に来れば準備が終わります。キャンセル料はありません。"] }
+      ];
+
+      function optionBtn(value, label, sub, checked, square) {
+        return '<button type="button" class="option' + (square ? " square" : "") + '" role="' +
+          (square ? "checkbox" : "radio") + '" aria-checked="' + (checked ? "true" : "false") +
+          '" data-value="' + esc(value) + '"><span class="mark" aria-hidden="true"></span><span>' +
+          esc(label) + (sub ? "<small>" + esc(sub) + "</small>" : "") + "</span></button>";
+      }
+
+      function renderQuestion() {
+        var q = QUESTIONS[step];
+        $("progress-num").textContent = step;
+        $("progress-label").textContent = q.label;
+        $("progress-bar").style.width = (step * 12.5) + "%";
+        $("error").textContent = "";
+        $("next-btn").textContent = editingFromResult ? "プランに戻る" : (step === 8 ? "プランを見る" : "次へ");
+        $("back-btn").textContent = step === 1 && !subStep ? "最初に戻る" : "戻る";
+
+        var html = '<h2 tabindex="-1" id="q-title">' + esc(q.title) + "</h2>";
+        var a = answers;
+
+        if (step === 1 && subStep === "interest") {
+          html = '<h2 tabindex="-1" id="q-title">好きなもの・話したいことは何ですか？</h2>' +
+            '<p class="q-note">テーマの候補を3つ出します。</p>' +
+            '<label class="field" for="interest">好きなもの・話したいこと' +
+            '<input type="text" id="interest" placeholder="例：映画、猫、将棋" value="' + esc(a.interest) + '" autocomplete="off" /></label>';
+        } else if (step === 1 && subStep === "candidates") {
+          var cands = themeCandidates(a.interest);
+          html = '<h2 tabindex="-1" id="q-title">テーマ候補です</h2>' +
+            '<p class="q-note">気になるものを選んでください。あとから変えられます。</p>' +
+            '<div class="options" role="radiogroup" aria-label="テーマ候補">' +
+            cands.map(function (c) { return optionBtn(c, c, "", a.theme === c, false); }).join("") +
+            "</div>";
+        } else if (step === 1) {
+          html += '<p class="q-note">自由に入力するか、例から選んでください。</p>' +
+            '<label class="field" for="theme">テーマ' +
+            '<input type="text" id="theme" placeholder="例：推しを語る会" value="' + esc(a.theme) + '" autocomplete="off" /></label>' +
+            '<div class="chips" id="theme-chips">' +
+            THEME_EXAMPLES.map(function (t) {
+              return '<button type="button" class="chip" aria-pressed="' + (a.theme === t) + '" data-theme="' + esc(t) + '">' + esc(t) + "</button>";
+            }).join("") +
+            '<button type="button" class="chip" id="theme-undecided">考え中</button></div>';
+        } else if (step === 2) {
+          html += '<div class="options" role="radiogroup" aria-label="チャージ">' +
+            optionBtn("500", "500円", "標準", a.chargeType === "500") +
+            optionBtn("1000", "1000円", "", a.chargeType === "1000") +
+            optionBtn("500perHour", "500円/1時間", "", a.chargeType === "500perHour") +
+            optionBtn("custom", "自由入力", "自由に入力する", a.chargeType === "custom") +
+            "</div>" +
+            '<div class="amount-row" id="amount-row"' + (a.chargeType === "custom" ? "" : " hidden") + ">" +
+            '<input type="text" id="charge-amount" placeholder="例：300円/1時間、無料" value="' + esc(a.chargeAmount) + '" aria-label="チャージ" autocomplete="off" /></div>';
+        } else if (step === 3) {
+          html += '<div class="options" role="radiogroup" aria-label="予約">' +
+            optionBtn("不要", "予約不要", "基本はこちらです", a.reservation === "不要") +
+            optionBtn("予約制", "予約制", "人数を把握したい場合など", a.reservation === "予約制") +
+            "</div>";
+        } else if (step === 4) {
+          html += '<div class="options" role="radiogroup" aria-label="オリジナルメニュー">' +
+            optionBtn("出したい", "出したい", "", a.menu === "出したい") +
+            optionBtn("出さない", "出さない", "", a.menu === "出さない") +
+            optionBtn("相談したい", "相談したい", "", a.menu === "相談したい") +
+            "</div>" +
+            '<label class="field" id="menu-detail-wrap" for="menu-detail"' + (a.menu === "出したい" ? "" : " hidden") + ">どんなメニューですか？ <span class=\"opt\">（任意）</span>" +
+            '<input type="text" id="menu-detail" placeholder="例：推し色カクテル" value="' + esc(a.menuDetail) + '" autocomplete="off" /></label>';
+        } else if (step === 5) {
+          html += '<div class="options" role="group" aria-label="使いたいもの">' +
+            ["プロジェクター", "マイク", "音楽を流す", "特になし"].map(function (v) {
+              return optionBtn(v, v, "", a.tools.indexOf(v) !== -1, true);
+            }).join("") + "</div>";
+        } else if (step === 8) {
+          html += '<p class="q-note">空き日程はカレンダーで確認できます。未定でも大丈夫です。</p>' +
+            '<p style="margin:0 0 6px;"><a href="' + CALENDAR_URL + '" target="_blank" rel="noopener" style="display:inline-block;padding:8px 4px;font-weight:700;">空き日程カレンダーを見る</a></p>' +
+            '<div class="date-grid">' +
+            [0, 1].map(function (i) {
+              return '<label class="field" for="date-' + i + '">第' + (i + 1) + '希望' +
+                (i > 0 ? ' <span class="opt">（任意）</span>' : "") +
+                '<input type="date" id="date-' + i + '" value="' + esc(a.dates[i]) + '" /></label>';
+            }).join("") +
+            "</div>" +
+            '<div class="chips"><button type="button" class="chip" id="date-undecided" aria-pressed="' + a.dateUndecided + '">まだ未定</button></div>';
+        } else if (step === 6) {
+          html += '<p class="q-note">開始と終了の希望時刻を入れてください。片方だけでも、未定でも大丈夫です。</p>' +
+            '<div class="rule" style="margin:0 0 18px;"><strong>開催時間の目安</strong>夜は普通18:00 - 23:00。終電が早い場合はクローズもそれに合わせてOK。昼は普通13:00 - 17:00</div>' +
+            '<div class="time-grid">' +
+            '<label class="field" for="start-time">開始希望' +
+            '<input type="time" id="start-time" value="' + esc(a.startTime) + '" /></label>' +
+            '<label class="field" for="end-time">終了希望' +
+            '<input type="time" id="end-time" value="' + esc(a.endTime) + '" /></label>' +
+            "</div>" +
+            '<div class="chips"><button type="button" class="chip" id="time-undecided" aria-pressed="' + a.timeUndecided + '">まだ未定</button></div>';
+        } else if (step === 7) {
+          html += '<label class="field" for="name">名前（表示名）' +
+            '<input type="text" id="name" placeholder="例：たろう" value="' + esc(a.name) + '" autocomplete="name" /></label>' +
+            '<label class="field" for="contact">連絡先 <span class="opt">（任意）</span>' +
+            '<input type="text" id="contact" placeholder="SNSのアカウントなど" value="' + esc(a.contact) + '" autocomplete="off" /></label>' +
+            '<p class="hint">LINEで送る場合は、連絡先は空欄でも大丈夫です。</p>';
+        }
+
+        if (q.rule && !subStep) {
+          html += '<div class="rule"><strong>' + esc(q.rule[0]) + "</strong>" + esc(q.rule[1]) + "</div>";
+        }
+
+        $("question-body").innerHTML = html;
+        bindQuestion();
+        var title = $("q-title");
+        if (title) title.focus({ preventScroll: true });
+        window.scrollTo(0, 0);
+      }
+
+      function themeCandidates(interest) {
+        var x = interest.trim();
+        return [x + "を語る会", x + "好きの集い", "はじめての" + x + "バー"];
+      }
+
+      function bindQuestion() {
+        var body = $("question-body");
+        var opts = body.querySelectorAll(".option");
+        Array.prototype.forEach.call(opts, function (btn) {
+          btn.addEventListener("click", function () { chooseOption(btn.getAttribute("data-value")); });
+        });
+
+        if (step === 1 && !subStep) {
+          var themeInput = $("theme");
+          themeInput.addEventListener("input", function () {
+            answers.theme = themeInput.value;
+            var chips = body.querySelectorAll("[data-theme]");
+            Array.prototype.forEach.call(chips, function (c) {
+              c.setAttribute("aria-pressed", c.getAttribute("data-theme") === answers.theme ? "true" : "false");
+            });
+          });
+          Array.prototype.forEach.call(body.querySelectorAll("[data-theme]"), function (chip) {
+            chip.addEventListener("click", function () {
+              answers.theme = chip.getAttribute("data-theme");
+              themeInput.value = answers.theme;
+              Array.prototype.forEach.call(body.querySelectorAll("[data-theme]"), function (c) {
+                c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+              });
+            });
+          });
+          $("theme-undecided").addEventListener("click", function () {
+            answers.theme = "";
+            subStep = "interest";
+            renderQuestion();
+          });
+        }
+        if (step === 1 && subStep === "interest") {
+          $("interest").addEventListener("input", function () { answers.interest = this.value; });
+          $("next-btn").textContent = "候補を見る";
+        }
+        if (step === 2) {
+          var amt = $("charge-amount");
+          if (amt) amt.addEventListener("input", function () { answers.chargeAmount = amt.value; });
+        }
+        if (step === 4) {
+          var md = $("menu-detail");
+          if (md) md.addEventListener("input", function () { answers.menuDetail = md.value; });
+        }
+        if (step === 8) {
+          [0, 1].forEach(function (i) {
+            $("date-" + i).addEventListener("change", function () {
+              answers.dates[i] = this.value;
+              if (this.value) { answers.dateUndecided = false; $("date-undecided").setAttribute("aria-pressed", "false"); }
+            });
+          });
+          $("date-undecided").addEventListener("click", function () {
+            answers.dateUndecided = !answers.dateUndecided;
+            this.setAttribute("aria-pressed", answers.dateUndecided ? "true" : "false");
+          });
+        }
+        if (step === 6) {
+          ["start-time", "end-time"].forEach(function (id) {
+            $(id).addEventListener("change", function () {
+              if (id === "start-time") answers.startTime = this.value;
+              else answers.endTime = this.value;
+              if (this.value) { answers.timeUndecided = false; $("time-undecided").setAttribute("aria-pressed", "false"); }
+            });
+          });
+          $("time-undecided").addEventListener("click", function () {
+            answers.timeUndecided = !answers.timeUndecided;
+            this.setAttribute("aria-pressed", answers.timeUndecided ? "true" : "false");
+          });
+        }
+        if (step === 7) {
+          $("name").addEventListener("input", function () { answers.name = this.value; });
+          $("contact").addEventListener("input", function () { answers.contact = this.value; });
+        }
+      }
+
+      function chooseOption(value) {
+        var a = answers;
+        if (step === 1 && subStep === "candidates") a.theme = value;
+        else if (step === 2) a.chargeType = value;
+        else if (step === 3) a.reservation = value;
+        else if (step === 4) a.menu = value;
+        else if (step === 5) a.tools = toggleMulti(a.tools, value, "特になし");
+        renderQuestionKeepFocus(value);
+      }
+
+      function toggleMulti(list, value, exclusive) {
+        if (value === exclusive) return list.indexOf(value) !== -1 ? [] : [value];
+        var next = list.filter(function (v) { return v !== exclusive && v !== value; });
+        if (list.indexOf(value) === -1) next.push(value);
+        return next;
+      }
+
+      /* 選択肢を押した直後は再描画してもフォーカスをそのボタンに戻す */
+      function renderQuestionKeepFocus(value) {
+        renderQuestion();
+        var btns = $("question-body").querySelectorAll(".option");
+        Array.prototype.forEach.call(btns, function (b) {
+          if (b.getAttribute("data-value") === value) b.focus({ preventScroll: true });
+        });
+      }
+
+      function validate() {
+        var a = answers;
+        if (step === 1 && subStep === "interest") return a.interest.trim() ? "" : "好きなもの・話したいことを入力してください。";
+        if (step === 1 && subStep === "candidates") return a.theme ? "" : "候補を1つ選んでください。";
+        if (step === 1) return a.theme.trim() ? "" : "テーマを入力するか、例から選んでください。";
+        if (step === 2) {
+          if (!a.chargeType) return "1つ選んでください。";
+          if (a.chargeType === "custom" && !a.chargeAmount.trim()) return "チャージを入力してください。";
+          return "";
+        }
+        if (step === 3) return a.reservation ? "" : "1つ選んでください。";
+        if (step === 4) return a.menu ? "" : "1つ選んでください。";
+        if (step === 5) return a.tools.length ? "" : "1つ以上選んでください（なければ「特になし」）。";
+        if (step === 8) return (a.dates[0] || a.dateUndecided) ? "" : "第1希望を選ぶか、「まだ未定」を押してください。";
+        if (step === 6) return (a.startTime || a.endTime || a.timeUndecided) ? "" : "開始・終了のどちらかを入力するか、「まだ未定」を押してください。";
+        if (step === 7) return a.name.trim() ? "" : "名前（表示名）を入力してください。";
+        return "";
+      }
+
+      function goNext() {
+        var err = validate();
+        if (err) { $("error").textContent = err; return; }
+        if (step === 1 && subStep === "interest") { subStep = "candidates"; answers.theme = ""; renderQuestion(); return; }
+        if (step === 1 && subStep === "candidates") subStep = null;
+        if (editingFromResult) { editingFromResult = false; showResult(); return; }
+        if (step === 8) { showResult(); return; }
+        step += 1;
+        renderQuestion();
+      }
+
+      function goBack() {
+        if (editingFromResult) { editingFromResult = false; showResult(); return; }
+        if (step === 1 && subStep === "candidates") { subStep = "interest"; renderQuestion(); return; }
+        if (step === 1 && subStep === "interest") { subStep = null; renderQuestion(); return; }
+        if (step === 1) { showScreen("intro"); return; }
+        step -= 1;
+        renderQuestion();
+      }
+
+      function showScreen(name) {
+        $("screen-intro").hidden = name !== "intro";
+        $("screen-quiz").hidden = name !== "quiz";
+        $("screen-result").hidden = name !== "result";
+        window.scrollTo(0, 0);
+      }
+
+      function restart() {
+        answers = freshAnswers();
+        step = 1; subStep = null; editingFromResult = false;
+        showScreen("intro");
+      }
+
+      /* ---------- 結果 ---------- */
+      function chargeLabel() {
+        var a = answers;
+        if (a.chargeType === "custom") {
+          var v = a.chargeAmount.trim();
+          return /^\d[\d,]*$/.test(v) ? Number(v.replace(/,/g, "")).toLocaleString("ja-JP") + "円" : v;
+        }
+        if (a.chargeType === "500perHour") return "500円/1時間";
+        if (a.chargeType === "1000") return "1000円";
+        return "500円";
+      }
+
+      function timeLabel() {
+        var a = answers;
+        if (a.timeUndecided || (!a.startTime && !a.endTime)) return "未定";
+        if (a.startTime && a.endTime) return a.startTime + "〜" + a.endTime;
+        if (a.startTime) return a.startTime + "〜（終了未定）";
+        return "〜" + a.endTime + "（開始未定）";
+      }
+
+      function formatDate(v) {
+        var p = v.split("-");
+        var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+        var youbi = "日月火水木金土".charAt(d.getDay());
+        return Number(p[1]) + "/" + Number(p[2]) + "（" + youbi + "）";
+      }
+
+      function datesLabel() {
+        var a = answers;
+        var filled = a.dates.filter(Boolean);
+        if (!filled.length) return "未定";
+        return filled.map(function (v, i) { return "第" + (i + 1) + "希望 " + formatDate(v); }).join(" / ");
+      }
+
+      function menuLabel() {
+        var a = answers;
+        if (a.menu === "出したい") return a.menuDetail.trim() ? "出したい（" + a.menuDetail.trim() + "）" : "出したい";
+        return a.menu;
+      }
+
+      function eventNameCandidates() {
+        var a = answers;
+        var theme = a.theme.trim();
+        var list = [theme];
+        if (a.name.trim()) list.push(a.name.trim() + "の" + theme);
+        list.push(/(会|バー|ナイト)$/.test(theme) ? theme + " 〜エデン京都〜" : theme + "バー");
+        if (list.length < 3) list.push(theme + "の夜");
+        return list.filter(function (v, i) { return list.indexOf(v) === i; }).slice(0, 3);
+      }
+
+      function buildMessage() {
+        var a = answers;
+        var content = a.theme.trim();
+        if (a.menu === "出したい") content += "（オリジナルメニュー：" + (a.menuDetail.trim() || "出したい") + "）";
+        else if (a.menu === "相談したい") content += "（オリジナルメニューは相談したい）";
+        var lines = [
+          "一日店長をやってみたいです。",
+          "イベント名（仮）: " + (a.eventName.trim() || a.theme.trim()),
+          "希望日: " + datesLabel(),
+          "開催時間: " + timeLabel(),
+          "内容: " + content,
+          "チャージ: " + chargeLabel(),
+          "予約: " + a.reservation,
+          "使いたいもの: " + (a.tools.length ? a.tools.join("、") : "特になし"),
+          "名前: " + a.name.trim()
+        ];
+        if (a.contact.trim()) lines.push("連絡先: " + a.contact.trim());
+        return lines.join("\n");
+      }
+
+      function showResult() {
+        var a = answers;
+        var cands = eventNameCandidates();
+        if (!a.eventName || cands.indexOf(a.eventName) === -1 && a.eventName === a._lastAutoName) {
+          a.eventName = cands[0];
+        }
+        a._lastAutoName = cands[0];
+        if (!a.eventName) a.eventName = cands[0];
+
+        $("name-candidates").innerHTML = cands.map(function (c) {
+          return '<button type="button" class="chip" aria-pressed="' + (a.eventName === c) + '" data-name="' + esc(c) + '">' + esc(c) + "</button>";
+        }).join("");
+        $("event-name").value = a.eventName;
+
+        var rows = [
+          ["テーマ", a.theme.trim(), 1],
+          ["希望日", datesLabel(), 8],
+          ["開催時間", timeLabel(), 6],
+          ["チャージ", chargeLabel(), 2],
+          ["予約", a.reservation, 3],
+          ["オリジナルメニュー", menuLabel(), 4],
+          ["使うもの", a.tools.join("、"), 5],
+          ["名前", a.name.trim(), 7]
+        ];
+        $("plan-rows").innerHTML = rows.map(function (r) {
+          return '<div class="plan-row"><dt>' + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>" +
+            '<button type="button" class="edit" data-step="' + r[2] + '">変更</button></div>';
+        }).join("");
+
+        Array.prototype.forEach.call($("plan-rows").querySelectorAll(".edit"), function (btn) {
+          btn.addEventListener("click", function () {
+            step = Number(btn.getAttribute("data-step"));
+            subStep = null;
+            editingFromResult = true;
+            showScreen("quiz");
+            renderQuestion();
+          });
+        });
+        Array.prototype.forEach.call($("name-candidates").querySelectorAll("[data-name]"), function (chip) {
+          chip.addEventListener("click", function () {
+            answers.eventName = chip.getAttribute("data-name");
+            $("event-name").value = answers.eventName;
+            Array.prototype.forEach.call($("name-candidates").querySelectorAll("[data-name]"), function (c) {
+              c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+            });
+            $("message").value = buildMessage();
+          });
+        });
+
+        $("message").value = buildMessage();
+        $("copy-feedback").textContent = "";
+        $("copy-btn").textContent = "申込み文をコピー";
+        showScreen("result");
+      }
+
+      /* ---------- 初期化 ---------- */
+      answers = freshAnswers();
+
+      $("start-btn").addEventListener("click", function () {
+        step = 1; subStep = null; editingFromResult = false;
+        showScreen("quiz");
+        renderQuestion();
+      });
+      $("next-btn").addEventListener("click", goNext);
+      $("back-btn").addEventListener("click", goBack);
+      $("restart-btn").addEventListener("click", restart);
+      $("restart-btn-result").addEventListener("click", restart);
+      $("event-name").addEventListener("input", function () {
+        answers.eventName = this.value;
+        Array.prototype.forEach.call($("name-candidates").querySelectorAll("[data-name]"), function (c) {
+          c.setAttribute("aria-pressed", c.getAttribute("data-name") === answers.eventName ? "true" : "false");
+        });
+        $("message").value = buildMessage();
+      });
+      $("copy-btn").addEventListener("click", function () {
+        var text = $("message").value;
+        function done() {
+          $("copy-btn").textContent = "コピーしました";
+          $("copy-feedback").textContent = "コピーしました。LINEのトークに貼って送ってください。";
+        }
+        function fallback() {
+          var ta = $("message");
+          ta.focus(); ta.select();
+          try {
+            if (document.execCommand("copy")) { done(); return; }
+          } catch (e) { /* 下の案内に落とす */ }
+          $("copy-feedback").textContent = "自動コピーができませんでした。上の文を長押し（または全選択）してコピーしてください。";
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, fallback);
+        } else {
+          fallback();
+        }
+      });
+    </script>
+  </body>
+</html>
